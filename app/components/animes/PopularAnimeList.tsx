@@ -1,0 +1,89 @@
+'use client'
+
+import { PopularAnime as PopularData } from "@/data/anime"; // Rename saat import agar tidak bentrok
+import Link from "next/link";
+
+interface PopularAnimeListProps {
+    limit?: number;
+    title?: string;
+    subtitle?: string;
+    link?: string;
+}
+
+export default function PopularAnimeList({
+    limit,
+    title,
+    subtitle,
+    link = "/animes/PopulerAnime"
+}: PopularAnimeListProps) {
+
+    const list = limit ? PopularData.slice(0, limit) : PopularData;
+
+
+
+    return (
+        <section className="max-w-7xl mx-auto px-6 lg:px-10 py-16">
+            <div className="flex items-end justify-between mb-12 border-l-4 border-red-600 pl-6">
+                <div className="flex-1">
+                    <h1 className="text-4xl font-black uppercase italic tracking-tighter text-gray-900 dark:text-white">
+                        {title}
+                    </h1>
+                    <p className="text-gray-500 dark:text-gray-400 mt-2 font-medium tracking-wide">
+                        {subtitle}
+                    </p>
+                </div>
+
+                {limit && (
+                    <Link
+                        href={link}
+                        className="text-xs font-bold uppercase tracking-[0.2em] text-red-600 hover:tracking-[0.3em] transition-all duration-300 whitespace-nowrap ml-4 pb-1"
+                    >
+                        View All —→
+                    </Link>
+                )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                {list.map((a) => (
+                    <div
+                        key={a.id}
+                        className="group relative flex flex-col bg-gray-50 dark:bg-[#151515] rounded-xl overflow-hidden transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-red-600/10 border border-gray-100 dark:border-white/5"
+                    >
+                        <div className="aspect-[3/4] overflow-hidden bg-gray-200 dark:bg-[#202020] relative">
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent opacity-60 z-10"></div>
+
+                            <div className="absolute top-4 left-4 z-20">
+                                <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full text-white ${a.status === 'Ongoing' ? 'bg-red-600' : 'bg-gray-800/80 backdrop-blur-md'
+                                    }`}>
+                                    {a.status}
+                                </span>
+                            </div>
+
+                            <div
+                                className="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                                style={{ backgroundImage: `url(${a.img})` }}
+                            ></div>
+                        </div>
+
+                        <div className="p-6 flex flex-col flex-grow">
+                            <span className="text-[10px] font-bold text-red-500 uppercase tracking-[0.2em] mb-2">
+                                {a.category}
+                            </span>
+                            <h2 className="text-lg font-bold text-gray-900 dark:text-white leading-tight mb-3 group-hover:text-red-600 transition-colors">
+                                {a.title}
+                            </h2>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed italic">
+                                "{a.summary}"
+                            </p>
+
+                            <div className="mt-auto pt-4 border-t border-gray-100 dark:border-white/5 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <span className="text-[10px] font-bold text-red-600 uppercase tracking-widest">Watch Now</span>
+                                <span className="text-xl text-red-600">→</span>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
