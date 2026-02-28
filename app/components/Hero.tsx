@@ -1,22 +1,46 @@
 'use client'
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import api from '@/lib/api';
 import Link from 'next/link';
 
 export default function Hero() {
 
-    const heroImages = [
-        "/img/hero1.png",
-        "/img/hero2.png",
-        "/img/hero3.png"
-    ];
+
+
+    const [heroImages, setHeroImages] = useState<string[]>([])
     const [currentIndex, setCurrentIndex] = React.useState(0);
+
+    // Fetch API
+    useEffect(() => {
+        const fetchHeroes = async () => {
+            try {
+                const res = await api.get('/heroes')
+                const images = res.data.map((item: any) => {
+                    // Menghilangkan '/api' jika ada di dalam NEXT_PUBLIC_API_URL
+                    const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '');
+                    return `${baseUrl}${item.image}`;
+                })
+
+                console.log('images', images)
+                setHeroImages(images)
+            } catch (error) {
+                console.error(error)
+            }
+        }
+
+        fetchHeroes()
+    }, [])
+
+    // Auto Slide
     React.useEffect(() => {
         const interval = setInterval(() => {
             setCurrentIndex((prev) => (prev + 1) % heroImages.length);
         }, 3000);
         return () => clearInterval(interval);
-    }, []);
+    }, [heroImages]);
+
+    if (heroImages.length === 0) return null;
 
     return (
         <div className="relative w-full h-[85vh] flex items-center overflow-hidden bg-[#0a0a0a] pt-24">
