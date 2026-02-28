@@ -18,11 +18,16 @@ export default function Hero() {
                 const res = await api.get('/heroes')
                 const images = res.data.map((item: any) => {
                     // Menghilangkan '/api' jika ada di dalam NEXT_PUBLIC_API_URL
-                    const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '');
-                    return `${baseUrl}${item.image}`;
+                    const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || '';
+
+                    // Tambahkan garis miring dan '/storage' karena gambar disimpan di folder storage Laravel
+                    const tempPath = item.image?.startsWith('/') ? item.image : `/${item.image}`;
+                    const finalPath = tempPath.startsWith('/storage') ? tempPath : `/storage${tempPath}`;
+
+                    return `${baseUrl}${finalPath}`;
                 })
 
-                console.log('images', images)
+
                 setHeroImages(images)
             } catch (error) {
                 console.error(error)
